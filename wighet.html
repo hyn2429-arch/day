@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Four-Leaf Clover D-Day Widget</title>
+  <style>
+    :root{
+      --header-from:#47d1c6;
+      --header-to:#2f8ea1;
+      --badge-bg:#ff6f6f;
+      --badge-text:#ffffff;
+      --card-bg:#ffffff;
+      --text:#222;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0}
+    body{
+      display:grid;place-items:center;
+      background:transparent;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Noto Sans KR", Apple SD Gothic Neo, "Helvetica Neue", Arial, "Apple Color Emoji","Segoe UI Emoji";
+    }
+    .window{
+      width:min(480px, 92vw);
+      border-radius:22px;
+      background:var(--card-bg);
+      box-shadow:0 10px 30px rgba(0,0,0,.14);
+      overflow:hidden;
+      position:relative;
+    }
+    .window__top{
+      height:64px;
+      background:linear-gradient(135deg, var(--header-from), var(--header-to));
+      display:flex;align-items:center;gap:10px; padding:0 18px;
+      color:#fff;
+    }
+    .dots{display:flex;gap:8px;margin-right:auto}
+    .dot{width:10px;height:10px;border-radius:999px;background:rgba(255,255,255,.7)}
+    .title{font-weight:700;letter-spacing:.2px;opacity:.95}
+
+    .content{position:relative;padding:28px 28px 70px;}
+    .icon-wrap{display:grid;place-items:center;}
+    .icon{
+      width:160px; height:160px; object-fit:contain; filter: drop-shadow(0 8px 18px rgba(0,0,0,.15));
+    }
+
+    .badge{
+      position:absolute; right:16px; bottom:16px;
+      background:var(--badge-bg); color:var(--badge-text);
+      font-weight:800; letter-spacing:.5px; font-size:28px;
+      padding:10px 16px; border-radius:14px; line-height:1;
+      box-shadow:0 6px 18px rgba(0,0,0,.18);
+    }
+    .sub{position:absolute; left:18px; bottom:20px; color:#666; font-size:12px}
+    .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+  </style>
+</head>
+<body>
+  <main class="window" role="group" aria-label="D-Day Widget">
+    <div class="window__top">
+      <div class="dots"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+      <div class="title" id="title">놀다옵시다!</div>
+    </div>
+    <div class="content">
+      <div class="icon-wrap">
+        <img id="icon" class="icon" alt="four-leaf clover icon" src="https://files.oaiusercontent.com/file_000000000ae461f99b104d5b1e2b39e0" />
+      </div>
+      <div id="badge" class="badge" aria-live="polite">D-0</div>
+      <div id="sub" class="sub"></div>
+      <span class="sr-only" id="a11yText"></span>
+    </div>
+  </main>
+
+<script>
+(function(){
+  const params = new URLSearchParams(location.search);
+  const qs = (k, d=null)=> params.get(k) ?? d;
+
+  const root = document.documentElement;
+  const theme = {
+    headerFrom: qs('headerFrom'),
+    headerTo:   qs('headerTo'),
+    badgeBg:    qs('badgeBg'),
+    badgeText:  qs('badgeText'),
+    cardBg:     qs('cardBg'),
+    text:       qs('text')
+  };
+  for (const [k,v] of Object.entries(theme)) if (v) root.style.setProperty(`--${k.replace(/[A-Z]/g,m=>'-'+m.toLowerCase())}`, v);
+
+  document.getElementById('title').textContent = qs('title', '놀다옵시다!');
+
+  const iconEl = document.getElementById('icon');
+  const iconUrl = params.get('icon');
+  if (iconUrl) iconEl.src = iconUrl;
+  iconEl.addEventListener('error', () => {
+    const wrap = iconEl.parentElement; iconEl.remove();
+    const emoji = document.createElement('div');
+    emoji.textContent = '🍀';
+    emoji.style.fontSize = '140px';
+    emoji.style.lineHeight = '1';
+    emoji.style.filter = 'drop-shadow(0 8px 18px rgba(0,0,0,.15))';
+    wrap.appendChild(emoji);
+  });
+
+  const baseStr = qs('base', '2015.09.07').replaceAll('.', '-');
+  const base = new Date(baseStr + 'T00:00:00');
+
+  const mode = (qs('mode','countdown')).toLowerCase();
+  const badge = document.getElementById('badge');
+  const sub = document.getElementById('sub');
+
+  if(mode === 'fixed'){
+    badge.textContent = qs('fixed','D-DAY');
+  } else {
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const diffDays = Math.ceil((base - today) / 86400000);
+    const text = diffDays > 0 ? `D-${diffDays}` : (diffDays < 0 ? `D+${Math.abs(diffDays)}` : 'D-DAY');
+    badge.textContent = text;
+  }
+
+  if(qs('showDate','true') !== 'false'){
+    sub.textContent = '기준일 ' + baseStr.replaceAll('-', '.');
+  }
+
+  document.getElementById('a11yText').textContent = `D-Day 위젯, 기준일 ${baseStr}`;
+})();
+</script>
+</body>
+</html>
